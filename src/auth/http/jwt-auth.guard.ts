@@ -5,8 +5,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UUID } from 'crypto';
-import { Request } from 'express';
+import type { UUID } from 'crypto';
+import type { Request } from 'express';
 
 export type AuthRequest = Request & { user: { id: UUID } };
 

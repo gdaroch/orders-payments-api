@@ -15,7 +15,7 @@ const exampleUser2: User = {
   password: 'password456',
 };
 
-/** Stores users in memory, starting with one example user. Data is lost on restart. */
+/** Stores users in memory, starting with example users. Data is lost on restart. */
 @Injectable()
 export class InMemoryUsersRepository implements UserRepository {
   private users: Map<string, User> = new Map();
