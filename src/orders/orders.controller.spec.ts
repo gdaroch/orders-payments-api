@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
-import { JwtAuthGuard } from '../auth/http/jwt-auth.guard.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersService } from './orders.service.js';
 
@@ -14,10 +13,7 @@ describe('OrdersController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OrdersController],
       providers: [{ provide: OrdersService, useValue: service }],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({ canActivate: () => true })
-      .compile();
+    }).compile();
 
     controller = module.get<OrdersController>(OrdersController);
   });
