@@ -8,16 +8,14 @@ import {
   ParseUUIDPipe,
   Post,
   Req,
-  UseGuards,
 } from '@nestjs/common';
 import type { UUID } from 'crypto';
-import { type AuthRequest, JwtAuthGuard } from '../auth/http/jwt-auth.guard.js';
+import { type AuthRequest } from '../auth/http/jwt-auth.guard.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { OrdersService } from './orders.service.js';
 
 /** HTTP endpoints for orders. */
 @Controller('orders')
-@UseGuards(JwtAuthGuard)
 export class OrdersController {
   constructor(private ordersService: OrdersService) {}
 
