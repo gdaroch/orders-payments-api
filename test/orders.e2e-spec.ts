@@ -1,11 +1,14 @@
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
+import type { UUID } from 'crypto';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { OrderStatus } from '../src/orders/domain/order.js';
 
 describe('Orders (e2e)', () => {
+  const orderId: UUID = 'bbb89a35-d03b-44b1-a418-139d40c328c1';
   let app: INestApplication<App>;
   let token: string;
 
@@ -30,19 +33,24 @@ describe('Orders (e2e)', () => {
   });
 
   it('GET /orders/:id without token -> 401', () => {
-    return request(app.getHttpServer())
-      .get('/orders/bbb89a35-d03b-44b1-a418-139d40c328c1')
-      .expect(401);
+    return request(app.getHttpServer()).get(`/orders/${orderId}`).expect(401);
   });
 
   it('GET /orders/:id invalid token format -> 401', () => {
     return request(app.getHttpServer())
-      .get('/orders/bbb89a35-d03b-44b1-a418-139d40c328c1')
+      .get(`/orders/${orderId}`)
       .set('Authorization', 'Bearer 123')
       .expect(401);
   });
 
-  it('GET /orders/:id token was altered -> 401', async () => {
+  it('GET /orders/:id with non-Bearer scheme -> 401', () => {
+    return request(app.getHttpServer())
+      .get(`/orders/${orderId}`)
+      .set('Authorization', `Basic ${token}`)
+      .expect(401);
+  });
+
+  it('GET /orders/:id with token signed with a different secret -> 401', async () => {
     const forgedToken = await new JwtService({
       secret: 'wrong-secret',
     }).signAsync({
@@ -50,7 +58,7 @@ describe('Orders (e2e)', () => {
     });
 
     return request(app.getHttpServer())
-      .get('/orders/bbb89a35-d03b-44b1-a418-139d40c328c1')
+      .get(`/orders/${orderId}`)
       .set('Authorization', `Bearer ${forgedToken}`)
       .expect(401);
   });
@@ -71,7 +79,7 @@ describe('Orders (e2e)', () => {
     const user2token = user2Res.body.accessToken;
 
     return request(app.getHttpServer())
-      .get('/orders/bbb89a35-d03b-44b1-a418-139d40c328c1')
+      .get(`/orders/${orderId}`)
       .set('Authorization', `Bearer ${user2token}`)
       .expect(404);
   });
@@ -85,17 +93,24 @@ describe('Orders (e2e)', () => {
   });
 
   it('POST /orders then GET /orders/:id -> 201, 200', async () => {
+    const amount = 29;
     const created = await request(app.getHttpServer())
       .post('/orders')
       .set('Authorization', `Bearer ${token}`)
-      .send({ amount: 29 })
+      .send({ amount })
       .expect(201);
 
     const orderId = created.body.id;
 
-    return request(app.getHttpServer())
+    const res = await request(app.getHttpServer())
       .get(`/orders/${orderId}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
+
+    expect(res.body).toMatchObject({
+      id: orderId,
+      amount,
+      status: OrderStatus.PENDING,
+    });
   });
 });
