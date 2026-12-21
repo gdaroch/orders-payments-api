@@ -1,0 +1,14 @@
+services:
+  orders-db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: orders_payments
+    ports:
+      - '5433:5432'
+    volumes:
+      - orders-db-data:/var/lib/postgresql/data
+
+volumes:
+  orders-db-data:
