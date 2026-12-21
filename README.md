@@ -12,6 +12,12 @@ $ npm install
 # development (watch mode)
 $ npm run start:dev
 
+# start DB:
+$ docker compose up -d
+
+# stop DB:
+$ docker compose down
+
 # unit tests
 $ npm test
 
@@ -34,13 +40,13 @@ $ npm run test:e2e
 
 ## Endpoints
 
-| Method | Path                 | Description                                                                        |
-| ------ | -------------------- | ---------------------------------------------------------------------------------- |
-| POST   | `/auth/login`        | Returns a JWT                                                                      |
-| POST   | `/orders`            | Creates an order in `PENDING` (`userId` comes from the JWT)                        |
-| GET    | `/orders/:id`        | Returns the order and its status (owner only)                                      |
-| POST   | `/orders/:id/cancel` | Cancels the order if it is `PENDING`                                               |
-| POST   | `/webhooks/payments` | Called by the provider (simulated from Bruno); HMAC signature in `X-Signature`     |
+| Method | Path                 | Description                                                                    |
+| ------ | -------------------- | ------------------------------------------------------------------------------ |
+| POST   | `/auth/login`        | Returns a JWT                                                                  |
+| POST   | `/orders`            | Creates an order in `PENDING` (`userId` comes from the JWT)                    |
+| GET    | `/orders/:id`        | Returns the order and its status (owner only)                                  |
+| POST   | `/orders/:id/cancel` | Cancels the order if it is `PENDING`                                           |
+| POST   | `/webhooks/payments` | Called by the provider (simulated from Bruno); HMAC signature in `X-Signature` |
 
 ## Webhook contract
 
